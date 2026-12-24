@@ -1,71 +1,170 @@
 
-@startuml
+
+@startuml FLOWTRACK_Use_Case_Diagram
+
+title FLOWTRACK - Use Case Diagram (MVP)
+
 left to right direction
 
-skinparam packageStyle rectangle
-skinparam shadowing false
+' =====================================
+' VISUAL SETTINGS
+' =====================================
 
-actor Administrateur as Admin
-actor Manager
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+
+skinparam usecase {
+    BackgroundColor White
+    BorderColor #475569
+    ArrowColor #475569
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontStyle bold
+}
+
+skinparam actor {
+    BorderColor #334155
+    FontColor #1E293B
+}
+
+' =====================================
+' ACTORS
+' =====================================
+
+actor "Utilisateur" as User
+actor "Administrateur" as Admin
+actor "Manager" as Manager
 actor "Chef de projet" as CP
-actor Collaborateur as Collab
+actor "Collaborateur" as Collab
+
+' All roles are authenticated users
+Admin --|> User
+Manager --|> User
+CP --|> User
+Collab --|> User
+
+' =====================================
+' SYSTEM BOUNDARY
+' =====================================
 
 rectangle "FLOWTRACK - Organizational Management System" {
 
-    usecase "Se connecter" as UC1
-    usecase "Gérer les utilisateurs" as UC2
-    usecase "Gérer les départements" as UC3
+    package "1. Authentication" {
+        usecase "Se connecter" as UC_Login
+        usecase "Se déconnecter" as UC_Logout
+    }
 
-    usecase "Définir les objectifs" as UC4
-    usecase "Consulter les objectifs" as UC5
+    package "2. Organization Management" {
+        usecase "Gérer les utilisateurs" as UC_Users
+        usecase "Gérer les départements" as UC_Departments
+        usecase "Gérer les équipes" as UC_Teams
+    }
 
-    usecase "Créer un projet" as UC6
-    usecase "Consulter les projets" as UC7
-    usecase "Gérer les tâches" as UC8
-    usecase "Affecter les tâches" as UC9
+    package "3. Objectives Management" {
+        usecase "Définir les objectifs" as UC_DefineObjectives
+        usecase "Consulter les objectifs" as UC_ViewObjectives
+    }
 
-    usecase "Consulter ses tâches" as UC10
-    usecase "Modifier le statut d'une tâche" as UC11
-    usecase "Enregistrer le temps" as UC12
-    usecase "Ajouter un commentaire" as UC13
+    package "4. Project Management" {
+        usecase "Créer un projet" as UC_CreateProject
+        usecase "Consulter les projets" as UC_ViewProjects
+        usecase "Gérer les membres du projet" as UC_ProjectMembers
+        usecase "Gérer les tâches" as UC_ManageTasks
+        usecase "Affecter une tâche" as UC_AssignTask
+        usecase "Gérer les dépendances" as UC_Dependencies
+    }
 
-    usecase "Consulter le tableau de bord" as UC14
-    usecase "Consulter les indicateurs" as UC15
+    package "5. Workflow Management" {
+        usecase "Gérer les modèles de workflow" as UC_Workflows
+        usecase "Appliquer un modèle de workflow" as UC_ApplyWorkflow
+    }
+
+    package "6. Collaboration" {
+        usecase "Consulter ses tâches" as UC_MyTasks
+        usecase "Modifier le statut d'une tâche" as UC_UpdateStatus
+        usecase "Enregistrer le temps de travail" as UC_TimeEntry
+        usecase "Ajouter un commentaire" as UC_Comment
+    }
+
+    package "7. Monitoring & Performance" {
+        usecase "Consulter le tableau de bord" as UC_Dashboard
+        usecase "Consulter les indicateurs" as UC_KPIs
+    }
 }
 
-Admin --> UC1
-Manager --> UC1
-CP --> UC1
-Collab --> UC1
+' =====================================
+' AUTHENTICATION
+' =====================================
 
-Admin --> UC2
-Admin --> UC3
-Admin --> UC14
+User --> UC_Login
+User --> UC_Logout
 
-Manager --> UC3
-Manager --> UC4
-Manager --> UC5
-Manager --> UC6
-Manager --> UC7
-Manager --> UC8
-Manager --> UC9
-Manager --> UC14
-Manager --> UC15
+' =====================================
+' ADMINISTRATOR
+' =====================================
 
-CP --> UC5
-CP --> UC6
-CP --> UC7
-CP --> UC8
-CP --> UC9
-CP --> UC10
-CP --> UC11
-CP --> UC12
-CP --> UC13
-CP --> UC14
+Admin --> UC_Users
+Admin --> UC_Departments
+Admin --> UC_Teams
+Admin --> UC_Dashboard
 
-Collab --> UC10
-Collab --> UC11
-Collab --> UC12
-Collab --> UC13
+' =====================================
+' MANAGER
+' =====================================
+
+Manager --> UC_Departments
+Manager --> UC_Teams
+Manager --> UC_DefineObjectives
+Manager --> UC_ViewObjectives
+Manager --> UC_CreateProject
+Manager --> UC_ViewProjects
+Manager --> UC_ProjectMembers
+Manager --> UC_ManageTasks
+Manager --> UC_AssignTask
+Manager --> UC_Dependencies
+Manager --> UC_Workflows
+Manager --> UC_ApplyWorkflow
+Manager --> UC_Dashboard
+
+' =====================================
+' PROJECT MANAGER
+' =====================================
+
+CP --> UC_ViewObjectives
+CP --> UC_CreateProject
+CP --> UC_ViewProjects
+CP --> UC_ProjectMembers
+CP --> UC_ManageTasks
+CP --> UC_AssignTask
+CP --> UC_Dependencies
+CP --> UC_ApplyWorkflow
+CP --> UC_MyTasks
+CP --> UC_UpdateStatus
+CP --> UC_TimeEntry
+CP --> UC_Comment
+CP --> UC_Dashboard
+
+' =====================================
+' COLLABORATOR
+' =====================================
+
+Collab --> UC_ViewProjects
+Collab --> UC_MyTasks
+Collab --> UC_UpdateStatus
+Collab --> UC_TimeEntry
+Collab --> UC_Comment
+
+' =====================================
+' USE CASE RELATIONSHIPS
+' =====================================
+
+UC_Dashboard ..> UC_KPIs : <<include>>
 
 @enduml
