@@ -1,0 +1,285 @@
+
+@startuml FLOWTRACK_Class_Diagram
+
+title FLOWTRACK - Class Diagram (MVP)
+
+' =========================
+' GENERAL SETTINGS
+' =========================
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+    BackgroundColor White
+    BorderColor #444444
+    ArrowColor #444444
+}
+hide empty members
+
+' =========================
+' ENUMERATIONS
+' =========================
+
+enum UserRole {
+    ADMIN
+    MANAGER
+    PROJECT_MANAGER
+    COLLABORATOR
+}
+
+enum ProjectRole {
+    PROJECT_MANAGER
+    MEMBER
+    OBSERVER
+}
+
+enum ProjectStatus {
+    PLANNED
+    IN_PROGRESS
+    ON_HOLD
+    COMPLETED
+    CANCELLED
+}
+
+enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    BLOCKED
+    REVIEW
+    COMPLETED
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+enum ObjectiveType {
+    STRATEGIC
+    OPERATIONAL
+}
+
+enum DependencyType {
+    FINISH_TO_START
+    START_TO_START
+    FINISH_TO_FINISH
+    START_TO_FINISH
+}
+
+' =========================
+' ORGANIZATION
+' =========================
+
+package "Organization" {
+
+    class User {
+        +id: Integer
+        +username: String
+        +email: String
+        +password: String
+        +first_name: String
+        +last_name: String
+        +role: UserRole
+        +is_active: Boolean
+        +date_joined: DateTime
+    }
+
+    class Department {
+        +id: Integer
+        +name: String
+        +description: Text
+        +created_at: DateTime
+    }
+
+    class Team {
+        +id: Integer
+        +name: String
+        +description: Text
+        +created_at: DateTime
+    }
+
+    class TeamMembership {
+        +id: Integer
+        +joined_at: DateTime
+    }
+}
+
+' =========================
+' PROJECT MANAGEMENT
+' =========================
+
+package "Project Management" {
+
+    class Project {
+        +id: Integer
+        +name: String
+        +description: Text
+        +start_date: Date
+        +end_date: Date
+        +budget: Decimal
+        +status: ProjectStatus
+        +priority: Priority
+        +created_at: DateTime
+        +updated_at: DateTime
+    }
+
+    class ProjectMembership {
+        +id: Integer
+        +joined_at: DateTime
+        +project_role: ProjectRole
+    }
+
+    class Task {
+        +id: Integer
+        +title: String
+        +description: Text
+        +start_date: Date
+        +due_date: Date
+        +estimated_hours: Decimal
+        +status: TaskStatus
+        +priority: Priority
+        +created_at: DateTime
+        +updated_at: DateTime
+    }
+
+    class TaskDependency {
+        +id: Integer
+        +dependency_type: DependencyType
+        +created_at: DateTime
+    }
+}
+
+' =========================
+' COLLABORATION
+' =========================
+
+package "Collaboration" {
+
+    class Comment {
+        +id: Integer
+        +content: Text
+        +created_at: DateTime
+    }
+
+    class TimeEntry {
+        +id: Integer
+        +hours: Decimal
+        +description: Text
+        +work_date: Date
+        +created_at: DateTime
+    }
+}
+
+' =========================
+' MANAGEMENT & PLANNING
+' =========================
+
+package "Management & Planning" {
+
+    class Objective {
+        +id: Integer
+        +title: String
+        +description: Text
+        +objective_type: ObjectiveType
+        +target_date: Date
+        +created_at: DateTime
+    }
+
+    class ProjectObjective {
+        +id: Integer
+    }
+}
+
+' =========================
+' WORKFLOW STANDARDIZATION
+' =========================
+
+package "Workflow Standardization" {
+
+    class WorkflowTemplate {
+        +id: Integer
+        +name: String
+        +description: Text
+        +is_active: Boolean
+        +created_at: DateTime
+    }
+
+    class WorkflowStep {
+        +id: Integer
+        +name: String
+        +description: Text
+        +step_order: Integer
+        +is_required: Boolean
+    }
+}
+
+' =========================
+' ORGANIZATION RELATIONSHIPS
+' =========================
+
+Department "0..1" -- "0..*" User : members
+Department "0..*" --> "0..1" User : managed_by
+
+Department "1" -- "0..*" Team : contains
+
+User "1" -- "0..*" TeamMembership
+Team "1" -- "0..*" TeamMembership
+
+' =========================
+' PROJECT RELATIONSHIPS
+' =========================
+
+Department "0..1" -- "0..*" Project : owns
+
+User "1" <-- "0..*" Project : managed_by
+User "1" <-- "0..*" Project : created_by
+
+Project "1" -- "0..*" ProjectMembership
+User "1" -- "0..*" ProjectMembership
+
+Project "1" *-- "0..*" Task : contains
+
+User "0..1" <-- "0..*" Task : assigned_to
+User "1" <-- "0..*" Task : created_by
+
+Task "0..1" <-- "0..*" Task : parent_task
+
+Task "1" <-- "0..*" TaskDependency : predecessor
+Task "1" <-- "0..*" TaskDependency : successor
+
+' =========================
+' COLLABORATION RELATIONSHIPS
+' =========================
+
+Task "1" *-- "0..*" Comment : contains
+User "1" <-- "0..*" Comment : writes
+
+Task "1" -- "0..*" TimeEntry : records
+User "1" <-- "0..*" TimeEntry : records
+
+' =========================
+' OBJECTIVE RELATIONSHIPS
+' =========================
+
+Department "1" -- "0..*" Objective : defines
+User "1" <-- "0..*" Objective : creates
+
+Objective "1" -- "0..*" ProjectObjective
+Project "1" -- "0..*" ProjectObjective
+
+' =========================
+' WORKFLOW RELATIONSHIPS
+' =========================
+
+WorkflowTemplate "1" *-- "1..*" WorkflowStep : contains
+
+WorkflowTemplate "0..1" -- "0..*" Project : applied_to
+
+WorkflowStep "0..1" -- "0..*" Task : guides
+
+@enduml
